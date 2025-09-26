@@ -1,0 +1,145 @@
+openapi: 3.1.0
+info:
+  title: Wholesale POS Core API
+  version: 0.1.0
+servers:
+  - url: http://localhost:8000
+paths:
+  /api/auth/login-pin:
+    post:
+      summary: Cashier login with PIN
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                pin:
+                  type: string
+              required: [pin]
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token:
+                    type: string
+                  user:
+                    $ref: '#/components/schemas/User'
+        '401': { description: Unauthorized }
+  /api/items:
+    get:
+      summary: Search items
+      parameters:
+        - in: query
+          name: q
+          schema: { type: string }
+        - in: query
+          name: barcode
+          schema: { type: string }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Item'
+  /api/checkout:
+    post:
+      summary: Finalize a sale
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckoutRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sale'
+        '409': { description: Conflict (e.g., negative stock without override) }
+  /api/reports/low-stock:
+    get:
+      summary: List low-stock items
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LowStockItem'
+components:
+  schemas:
+    User:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        role: { type: string, enum: [cashier, manager] }
+        name: { type: string }
+    Item:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        sku: { type: string }
+        name: { type: string }
+        barcodes:
+          type: array
+          items: { type: string }
+        base_price: { type: number, format: float }
+        tax_category: { type: string }
+        reorder_point: { type: integer }
+    PricingRule:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        item_id: { type: string, format: uuid }
+        min_quantity: { type: integer }
+        unit_price: { type: number, format: float }
+        start_date: { type: string, format: date }
+        end_date: { type: string, format: date }
+        priority: { type: integer }
+    CheckoutLine:
+      type: object
+      properties:
+        item_id: { type: string, format: uuid }
+        quantity: { type: integer }
+    CheckoutRequest:
+      type: object
+      properties:
+        cashier_id: { type: string, format: uuid }
+        lines:
+          type: array
+          items: { $ref: '#/components/schemas/CheckoutLine' }
+        override_negative_stock:
+          type: boolean
+          description: Requires manager PIN if true
+        manager_pin:
+          type: string
+          nullable: true
+      required: [cashier_id, lines]
+    Sale:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        timestamp: { type: string, format: date-time }
+        cashier_id: { type: string, format: uuid }
+        total: { type: number, format: float }
+    LowStockItem:
+      type: object
+      properties:
+        item_id: { type: string, format: uuid }
+        sku: { type: string }
+        name: { type: string }
+        current_stock: { type: integer }
+        reorder_point: { type: integer }

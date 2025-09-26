@@ -1,0 +1,50 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# VS Code
+.vscode/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.tox/
+.coverage
+coverage.xml
+htmlcov/
+
+# Environments
+.env
+.env.*
+.venv/
+venv/
+ENV/
+
+# Logs
+*.log
+logs/
+
+# SQLite databases
+*.sqlite
+*.sqlite3
+app.db
+backend/app.db
+
+# Node / Frontend
+node_modules/
+dist/
+build/
+.parcel-cache/
+.turbo/
+.next/
+
+# Cache
+.cache/
